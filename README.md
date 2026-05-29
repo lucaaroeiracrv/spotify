@@ -197,6 +197,37 @@ Escolha uma opção:
 
 ---
 
+## 🔄 Nova versão n8n (em implementação)
+
+Foi iniciada uma nova implementação baseada em n8n para manter a ideia principal do projeto:
+
+- Entrada via formulário (URL de playlist Spotify)
+- Classificação por IA com Gemini
+- Agrupamento por gênero em JSON estruturado
+- Opção de criar playlists automaticamente no Spotify
+
+### Arquivos da implementação n8n v2
+
+- `n8n/spotify-categorizer-gemini-v2.json` (workflow principal)
+- `docs/n8n-implementation.md` (arquitetura e nodes)
+- `docs/n8n-runbook.md` (execução local e testes)
+
+### Execução local do n8n
+
+```bash
+docker compose up -d
+```
+
+Depois acesse:
+
+```text
+http://localhost:5678
+```
+
+> Observação: o workflow v2 usa credenciais do Spotify (`spotify_oauth`) e Gemini (`gemini_api`) configuradas no próprio n8n.
+
+---
+
 ## 🧰 Solução de problemas
 
 | Problema | Solução |

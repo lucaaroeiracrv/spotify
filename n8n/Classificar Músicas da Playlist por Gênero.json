@@ -1,0 +1,483 @@
+{
+  "name": "Classificar Músicas da Playlist por Gênero",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-genero",
+              "leftValue": "={{ $json.genero }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            },
+            {
+              "id": "d9b0b5fc-a9a1-4bbd-9321-1f62ec6d14aa",
+              "leftValue": "={{ $json.genero }}",
+              "rightValue": "Outros",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d3a470d5-8a15-4ec3-99b6-53782e617794",
+      "name": "IF — Gênero Identificado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-ok-musica",
+              "name": "musica",
+              "value": "={{ $json.musica }}",
+              "type": "string"
+            },
+            {
+              "id": "field-ok-artista",
+              "name": "artista",
+              "value": "={{ $json.artista }}",
+              "type": "string"
+            },
+            {
+              "id": "field-ok-genero",
+              "name": "genero",
+              "value": "={{ $json.genero }}",
+              "type": "string"
+            },
+            {
+              "id": "field-ok-status",
+              "name": "status",
+              "value": "classificado",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "55a2fe3e-a6c6-4d1f-a12d-3dd4499420cb",
+      "name": "✅ Música Classificada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-err-musica",
+              "name": "musica",
+              "value": "={{ $json.musica }}",
+              "type": "string"
+            },
+            {
+              "id": "field-err-artista",
+              "name": "artista",
+              "value": "={{ $json.artista }}",
+              "type": "string"
+            },
+            {
+              "id": "field-err-genero",
+              "name": "genero",
+              "value": "Não identificado",
+              "type": "string"
+            },
+            {
+              "id": "field-err-status",
+              "name": "status",
+              "value": "sem_genero",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "595c51e7-430e-4b15-b15f-5ea671f05496",
+      "name": "❌ Sem Gênero",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        1104
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c708ddc0-e6f2-45f3-bcef-99052210786b",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        80,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const todas = $input.all().map(i => i.json);\n\nconst agrupado = {};\nfor (const item of todas) {\n  const genero = item.genero || 'Não identificado';\n  if (!agrupado[genero]) agrupado[genero] = [];\n  agrupado[genero].push(`${item.musica} — ${item.artista}`);\n}\n\nlet resposta = '🎵 Sua playlist organizada por gênero:\\n\\n';\nfor (const [genero, musicas] of Object.entries(agrupado)) {\n  resposta += `🎧 ${genero}\\n`;\n  musicas.forEach((m, i) => { resposta += `  ${i + 1}. ${m}\\n`; });\n  resposta += '\\n';\n}\n\nreturn [{ json: { resultado: resposta, dados: agrupado } }];"
+      },
+      "id": "cf66e052-9b8e-406f-a328-fd3185aaf5f9",
+      "name": "Agrupar por Gênero",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Classificador de Playlist",
+        "formDescription": "Cole o link da sua playlist do Spotify para classificar as músicas por gênero.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Link da Playlist do Spotify",
+              "placeholder": "https://open.spotify.com/playlist/",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "baada69b-eb27-468b-bd86-595783a5e43d",
+      "name": "Form Trigger1",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1824,
+        720
+      ],
+      "webhookId": "7b77dd13-92f5-42d8-8462-e5f31136b879"
+    },
+    {
+      "parameters": {
+        "jsCode": "const url = $input.first().json['Link da Playlist do Spotify'];\nconst match = url.match(/playlist\\/([a-zA-Z0-9]+)/);\nif (!match) throw new Error('Link inválido. Certifique-se de colar um link de playlist do Spotify.');\nconst playlistId = match[1];\nreturn [{ json: { playlistId } }];"
+      },
+      "id": "2fa5a0d5-4e2f-450e-8343-49c2682ed228",
+      "name": "Extrair ID da Playlist1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1648,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Sua playlist classificada!",
+        "completionMessage": "=={{ $json.resultado }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        512,
+        720
+      ],
+      "id": "62084a54-83c8-49bf-96d9-bdf6558cac68",
+      "name": "Form",
+      "webhookId": "5a0af4d9-e223-4480-90cc-03ecc169c027"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Classifique cada item em exatamente 1 gênero musical.\nRetorne somente JSON válido no formato:\n{\"results\":[{\"i\":0,\"g\":\"Rock\"}]}\nSem markdown e sem texto extra.\n\nEntrada:\n{{ JSON.stringify($json.tracks.map((t,i)=>({i,n:t.track_name,a:t.artist_name}))) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -848,
+        928
+      ],
+      "id": "b9aa8b77-282a-48f4-9f4e-d52ff0d3683f",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "8lQoyySUzBDEpmsp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $json.items || [];\n\nconst tracks = items\n  .filter(item => item.track && item.track.id)\n  .map(item => ({\n    track_name: item.track.name,\n    artist_name: item.track.artists?.map(a => a.name).join(', ') || '',\n    uri: item.track.uri || ''\n  }));\n\nreturn [{ json: { tracks } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        880
+      ],
+      "id": "44fcc89c-ac7f-4d64-8c69-7a19f4be6eff",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://accounts.spotify.com/api/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Basic ODIxZWY0ZTljZjc1NGI0YWEyNmI0NTM3ZmUyYjBmMzQ6YzlkODM2ZTg2YjBjNGU3YmIzNmM0ZTk4MGNkZTRlOGQ="
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "client_credentials"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1440,
+        880
+      ],
+      "id": "a19e73c7-d76c-4570-946c-53288e4d3f16",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Code in JavaScript').item.json.tracks || [];\n\n// Gemini pode vir em caminhos diferentes\nconst raw = String(\n  $json.content?.parts?.[0]?.text ??\n  $json.text ??\n  $json.output ??\n  ''\n).trim();\n\nlet parsed = {};\ntry {\n  parsed = JSON.parse(raw);\n} catch {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  parsed = m ? JSON.parse(m[0]) : {};\n}\n\n// Suporta 2 formatos:\n// 1) {\"results\":[{\"i\":0,\"g\":\"Rock\"}]}\n// 2) {\"genre\":\"Rock\"} (uma resposta única)\nconst map = new Map();\n\nif (Array.isArray(parsed.results)) {\n  for (const r of parsed.results) {\n    const idx = Number(r.i ?? r.index);\n    const gen = String(r.g ?? r.main_genre ?? 'Outros').trim() || 'Outros';\n    if (Number.isInteger(idx)) map.set(idx, gen);\n  }\n}\n\nconst out = source.map((t, idx) => ({\n  json: {\n    musica: t.track_name || '',\n    artista: t.artist_name || '',\n    uri: t.uri || '',\n    genero: map.get(idx) || String(parsed.genre || 'Outros')\n  }\n}));\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        928
+      ],
+      "id": "11020859-b68d-44b3-833d-9007d1971c07",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.spotify.com/v1/playlists/{{ $('Extrair ID da Playlist1').item.json.playlistId }}/tracks?limit=100",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('HTTP Request').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1232,
+        880
+      ],
+      "id": "fbd1d5b0-13f3-4424-ac40-964de73e4305",
+      "name": "HTTP Request1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "IF — Gênero Identificado?": {
+      "main": [
+        [
+          {
+            "node": "✅ Música Classificada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "❌ Sem Gênero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✅ Música Classificada": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "❌ Sem Gênero": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Agrupar por Gênero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar por Gênero": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Extrair ID da Playlist1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair ID da Playlist1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "IF — Gênero Identificado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2a4cbc78-a8fc-44d5-95d2-b04f55dd55ca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "00a471b8909b91180dc33f4e2ca9313419b8f0ce476e1a6b4c9bd1f385526839"
+  },
+  "id": "FyWW4GGzXcrzvZT2",
+  "tags": []
+}
