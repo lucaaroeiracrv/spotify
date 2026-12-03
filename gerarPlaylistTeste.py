@@ -1,11 +1,24 @@
+"""Gera uma playlist privada com faixas de referência para testar o projeto.
+
+A base data/musicas_teste.json é mantida manualmente e contém os gêneros esperados.
+A API do Spotify é utilizada somente para localizar os URIs das faixas informadas
+e adicioná-los à playlist; este script não classifica músicas a partir de dados
+retornados pelo Spotify nem envia conteúdo do Spotify a serviços externos.
+"""
+
 import base64
+import json
 import os
 import re
+import secrets
 import sys
 import time
 import unicodedata
 import webbrowser
+from collections import Counter
+from difflib import SequenceMatcher
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import requests
@@ -17,13 +30,27 @@ except Exception:
     pyperclip = None
 
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 
 CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID", "").strip()
 CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET", "").strip()
-REDIRECT_URI = os.getenv("SPOTIFY_REDIRECT_URI", "http://127.0.0.1:8888/callback").strip()
-PLAYLIST_NAME = os.getenv("SPOTIFY_TEST_PLAYLIST_NAME", "Playlist Teste - Todas as Músicas").strip()
-REQUEST_TIMEOUT = 10
+REDIRECT_URI = os.getenv(
+    "SPOTIFY_REDIRECT_URI",
+    "http://127.0.0.1:8888/callback",
+).strip()
+PLAYLIST_NAME = os.getenv(
+    "SPOTIFY_TEST_PLAYLIST_NAME",
+    "Playlist Teste - Todas as Músicas",
+).strip()
+REQUEST_TIMEOUT = 15
+MAX_SEARCH_RESULTS = 10
+MATCH_MIN_SCORE = 82.0
+MATCH_MIN_TITLE = 0.90
+MATCH_MIN_ARTIST = 0.68
+
+DATA_FILE = BASE_DIR / "data" / "musicas_teste.json"
+TAXONOMY_FILE = BASE_DIR / "taxonomy" / "genres.json"
 
 parsed_redirect = urlparse(REDIRECT_URI)
 CALLBACK_HOST = parsed_redirect.hostname or "127.0.0.1"
@@ -31,419 +58,122 @@ CALLBACK_PORT = parsed_redirect.port or 8888
 CALLBACK_PATH = parsed_redirect.path or "/callback"
 
 TOKEN = None
-auth_code_received = None
+AUTH_CODE_RECEIVED = None
+AUTH_ERROR_RECEIVED = None
+AUTH_STATE = None
 
 
-sertanejo_tradicional = (
-    "Evidências",
-    "Fio de Cabelo",
-    "Boate Azul",
-    "Ainda Ontem Chorei de Saudade",
-    "Telefone Mudo",
-    "Menino da Porteira",
-    "Chico Mineiro",
-    "Pagode em Brasília",
-    "Cabocla Tereza",
-    "Estrada da Vida",
-    "Saudade da Minha Terra",
-    "A Majestade o Sabiá",
-    "Galopeira",
-    "Franguinho na Panela",
-    "O Menino da Porteira",
-    "Rei do Gado",
-    "Índia",
-    "Nuvem de Lágrimas",
-    "Mercedita",
-    "Fogão de Lenha",
-)
+def normalize_text(value):
+    """Normaliza espaços e caixa sem apagar caracteres de outros alfabetos."""
+    value = unicodedata.normalize("NFKC", str(value or "")).casefold()
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
+    return " ".join(value.split())
 
-sertanejo_universitario = (
-    "Ai Se Eu Te Pego",
-    "Camaro Amarelo",
-    "Zuar e Beber",
-    "Balada Boa",
-    "Inventor dos Amores",
-    "Voa Beija-Flor",
-    "Amo Noite e Dia",
-    "Meteoro",
-    "Te Esperando",
-    "Flor e o Beija-Flor",
-    "Cuida Bem Dela",
-    "Cê Topa",
-    "Sosseguei",
-    "10%",
-    "Medo Bobo",
-    "Propaganda",
-    "Todo Seu",
-    "Vidinha de Balada",
-    "Largado às Traças",
-    "Notificação Preferida",
-)
 
-sertanejo = (
-    "Leão",
-    "Infiel",
-    "Troca de Calçada",
-    "Arranhão",
-    "Cuida Bem Dela",
-    "Bloqueado",
-    "Ficha Limpa",
-    "A Maior Saudade",
-    "Haja Colírio",
-    "Seu Brilho Sumiu",
-    "Cobaia",
-    "Esqueça-Me Se For Capaz",
-    "Eu Gosto Assim",
-    "Solteiro Forçado",
-    "Boiadeira",
-    "Bombonzinho",
-    "Mal Feito",
-    "Termina Comigo Antes",
-    "Narcisista",
-    "Nosso Quadro",
-)
+def similarity(expected, actual):
+    expected_normalized = normalize_text(expected)
+    actual_normalized = normalize_text(actual)
 
-samba = (
-    "Não Deixe o Samba Morrer",
-    "Trem das Onze",
-    "Aquarela Brasileira",
-    "O Show Tem Que Continuar",
-    "Canta Canta Minha Gente",
-    "Vou Festejar",
-    "Zé do Caroço",
-    "Coisinha do Pai",
-    "Foi um Rio que Passou em Minha Vida",
-    "Tiro ao Álvaro",
-    "As Rosas Não Falam",
-    "O Mundo é um Moinho",
-    "Disritmia",
-    "Do Leme ao Pontal",
-    "Coração em Desalinho",
-    "Deixa a Vida Me Levar",
-    "Verdade",
-    "Insensato Destino",
-    "Lucidez",
-    "Conselho",
-)
+    if not expected_normalized or not actual_normalized:
+        return 0.0
 
-pagode = (
-    "Temporal",
-    "Telegrama",
-    "Livre Pra Voar",
-    "Tchau e Bença",
-    "Lancinho",
-    "Coração Radiante",
-    "Tá Escrito",
-    "Melhor Eu Ir",
-    "Até Que Durou",
-    "Insegurança",
-    "Nem de Graça",
-    "Faz Falta",
-    "Reinventar",
-    "Depois do Prazer",
-    "Que Se Chama Amor",
-    "Me Apaixonei Pela Pessoa Errada",
-    "Dom de Sonhar",
-    "Cheia de Manias",
-    "Cigana",
-    "Marrom Bombom",
-)
+    if expected_normalized == actual_normalized:
+        return 1.0
 
-trap = (
-    "goosebumps",
-    "Mask Off",
-    "Bad and Boujee",
-    "XO Tour Llif3",
-    "The Box",
-    "SICKO MODE",
-    "Highest in the Room",
-    "Tunnel Vision",
-    "Love Sosa",
-    "Faneto",
-    "Bank Account",
-    "Ric Flair Drip",
-    "Rockstar",
-    "Magnolia",
-    "Shoota",
-    "Money Longer",
-    "Drip Too Hard",
-    "Yes Indeed",
-    "Lemonade",
-    "Flex Up",
-)
+    if expected_normalized in actual_normalized:
+        return max(0.90, len(expected_normalized) / len(actual_normalized))
 
-trap_nacional = (
-    "Kenny G",
-    "Máquina do Tempo",
-    "Vampiro",
-    "Flow Espacial",
-    "M4",
-    "Mustang Preto",
-    "Amor de Fim de Noite",
-    "Balão",
-    "Novo Balanço",
-    "Clickbait",
-    "Portugal",
-    "Michael Jackson",
-    "Jordan",
-    "212",
-    "Freio da Blazer",
-    "Poesia Acústica 13",
-    "Coração de Gelo",
-    "Felina",
-    "Pitbullzada",
-    "A Cara do Crime",
-)
+    if actual_normalized in expected_normalized:
+        return max(0.90, len(actual_normalized) / len(expected_normalized))
 
-rap = (
-    "Lose Yourself",
-    "Stan",
-    "HUMBLE.",
-    "DNA.",
-    "God’s Plan",
-    "Still D.R.E.",
-    "The Real Slim Shady",
-    "N.Y. State of Mind",
-    "Juicy",
-    "Changes",
-    "Without Me",
-    "In Da Club",
-    "Power",
-    "Gold Digger",
-    "Alright",
-    "Ms. Jackson",
-    "C.R.E.A.M.",
-    "Empire State of Mind",
-    "Sicko Mode",
-    "Shook Ones Pt. II",
-)
+    return SequenceMatcher(
+        None,
+        expected_normalized,
+        actual_normalized,
+    ).ratio()
 
-boom_bap = (
-    "Mun'Ra",
-    "Um Bom Lugar",
-    "País da Fome",
-    "Diário de um Detento",
-    "Vida Loka Pt. 1",
-    "Negro Drama",
-    "A Vida é Desafio",
-    "Fórmula Mágica da Paz",
-    "Levanta e Anda",
-    "Boa Esperança",
-    "Mil Faces de um Homem Leal",
-    "Vivão e Vivendo",
-    "Oitavo Anjo",
-    "Triunfo",
-    "Cartier Santos Dumont",
-    "Poetas no Topo 3",
-    "Favela Vive 3",
-    "Teimosia",
-    "Sagrado",
-    "Conquistas",
-)
 
-funk = (
-    "Olha a Explosão",
-    "Bum Bum Tam Tam",
-    "Baile de Favela",
-    "Vai Malandra",
-    "SentaDONA",
-    "Envolvimento",
-    "Cerol na Mão",
-    "Rap da Felicidade",
-    "Dança do Créu",
-    "Tá Tranquilo Tá Favorável",
-    "Tô Tranquilão",
-    "Te Botei no Paredão",
-    "Vamos Pra Gaiola",
-    "Rebolando Devagarinho",
-    "Desenrola Bate Joga de Ladin",
-    "Medley da Gaiola",
-    "Fuleragem",
-    "Verdinha",
-    "Surtada",
-    "Ela Só Quer Paz",
-)
+def load_reference_data():
+    """Carrega e valida a taxonomia e a base independente de referência."""
+    if not TAXONOMY_FILE.is_file():
+        raise FileNotFoundError(
+            f"Taxonomia não encontrada: {TAXONOMY_FILE}"
+        )
 
-rock = (
-    "Smells Like Teen Spirit",
-    "Bohemian Rhapsody",
-    "Sweet Child O’ Mine",
-    "Hotel California",
-    "Wonderwall",
-    "In the End",
-    "Numb",
-    "Back in Black",
-    "Dream On",
-    "Enter Sandman",
-    "Highway to Hell",
-    "Zombie",
-    "Seven Nation Army",
-    "Creep",
-    "Californication",
-    "Come As You Are",
-    "Basket Case",
-    "Paradise City",
-    "Livin’ on a Prayer",
-    "Radioactive",
-)
+    if not DATA_FILE.is_file():
+        raise FileNotFoundError(
+            f"Base de músicas de teste não encontrada: {DATA_FILE}"
+        )
 
-rock_nacional = (
-    "Tempo Perdido",
-    "Pais e Filhos",
-    "Pro Dia Nascer Feliz",
-    "Exagerado",
-    "Primeiros Erros",
-    "À Sua Maneira",
-    "Anna Júlia",
-    "Dias de Luta, Dias de Glória",
-    "Proibida Pra Mim",
-    "Mulher de Fases",
-    "Meu Erro",
-    "Lanterna dos Afogados",
-    "O Segundo Sol",
-    "Por Enquanto",
-    "Flores",
-    "Epitáfio",
-    "Inútil",
-    "Pelados em Santos",
-    "Metamorfose Ambulante",
-    "À Francesa",
-)
+    with TAXONOMY_FILE.open("r", encoding="utf-8") as file:
+        taxonomy = json.load(file)
 
-metal = (
-    "Roots Bloody Roots",
-    "Ratamahatta",
-    "Refuse/Resist",
-    "Carry On",
-    "Nova Era",
-    "Angels and Demons",
-    "Blood of Lions",
-    "Apocalyptic Victory",
-    "Troops of Doom",
-    "Dead Embryonic Cells",
-    "Master of Puppets",
-    "Enter Sandman",
-    "Fear of the Dark",
-    "The Trooper",
-    "Chop Suey!",
-    "Toxicity",
-    "Duality",
-    "Holy Wars",
-    "Cowboys From Hell",
-    "Raining Blood",
-)
+    with DATA_FILE.open("r", encoding="utf-8") as file:
+        dataset = json.load(file)
 
-pop = (
-    "Bad Romance",
-    "Blinding Lights",
-    "Shape of You",
-    "Billie Jean",
-    "Levitating",
-    "Firework",
-    "Rolling in the Deep",
-    "As It Was",
-    "Flowers",
-    "Shake It Off",
-    "Sorry",
-    "Halo",
-    "Roar",
-    "Treasure",
-    "Toxic",
-    "Poker Face",
-    "Call Me Maybe",
-    "Happy",
-    "Die With A Smile",
-    "Can’t Stop the Feeling",
-)
+    genres = taxonomy.get("genres", [])
+    genre_names = {
+        genre["id"]: genre["name"]
+        for genre in genres
+        if genre.get("id") and genre.get("name")
+    }
 
-eletronica = (
-    "Animals",
-    "Levels",
-    "Wake Me Up",
-    "Titanium",
-    "Clarity",
-    "Faded",
-    "Lean On",
-    "Don’t You Worry Child",
-    "Summer",
-    "One Kiss",
-    "Turn Down for What",
-    "Taki Taki",
-    "Scary Monsters and Nice Sprites",
-    "Bangarang",
-    "Tremor",
-    "The Business",
-    "Adagio for Strings",
-    "Satisfaction",
-    "Piece of Your Heart",
-    "Heads Will Roll Remix",
-)
+    if not genre_names:
+        raise ValueError("A taxonomia não contém gêneros válidos.")
 
-reggae = (
-    "Is This Love",
-    "Three Little Birds",
-    "One Love",
-    "Could You Be Loved",
-    "Sorri, Sou Rei",
-    "Quero Ser Feliz Também",
-    "Natiruts Reggae Power",
-    "A Sombra da Maldade",
-    "Onde Você Mora",
-    "Girassol",
-    "Pescador de Ilusões",
-    "Anjos",
-    "My Girl",
-    "Badfish",
-    "Sweat",
-    "Here I Am",
-    "Red Red Wine",
-    "Roots Radical",
-    "Kingston Town",
-    "So Jah Jah Sbaoth",
-)
+    tracks = dataset.get("tracks")
+    if not isinstance(tracks, list) or not tracks:
+        raise ValueError("A base de teste precisa conter uma lista 'tracks'.")
 
-mpb = (
-    "Águas de Março",
-    "Garota de Ipanema",
-    "Como Nossos Pais",
-    "Romaria",
-    "Tocando em Frente",
-    "Admirável Gado Novo",
-    "Chão de Giz",
-    "O Leãozinho",
-    "Sozinho",
-    "Apesar de Você",
-    "Cálice",
-    "Sina",
-    "Oceano",
-    "Flor de Lis",
-    "Gostava Tanto de Você",
-    "Azul da Cor do Mar",
-    "Velha Infância",
-    "Anna Júlia",
-    "Sangue Latino",
-    "Metade",
-)
+    unique_tracks = []
+    seen = {}
 
-GRUPOS_DE_MUSICAS = {
-    "sertanejo_tradicional": sertanejo_tradicional,
-    "sertanejo_universitario": sertanejo_universitario,
-    "sertanejo": sertanejo,
-    "samba": samba,
-    "pagode": pagode,
-    "trap": trap,
-    "trap_nacional": trap_nacional,
-    "rap": rap,
-    "boom_bap": boom_bap,
-    "funk": funk,
-    "rock": rock,
-    "rock_nacional": rock_nacional,
-    "metal": metal,
-    "pop": pop,
-    "eletronica": eletronica,
-    "reggae": reggae,
-    "mpb": mpb,
-}
+    for index, track in enumerate(tracks, start=1):
+        if not isinstance(track, dict):
+            raise ValueError(
+                f"Registro {index}: cada música precisa ser um objeto JSON."
+            )
+
+        name = str(track.get("track", "")).strip()
+        artist = str(track.get("artist", "")).strip()
+        genre_id = str(track.get("expected_genre_id", "")).strip()
+        language = str(track.get("language", "unknown")).strip()
+
+        if not name or not artist or not genre_id:
+            raise ValueError(
+                f"Registro {index}: 'track', 'artist' e "
+                "'expected_genre_id' são obrigatórios."
+            )
+
+        if genre_id not in genre_names:
+            raise ValueError(
+                f"Registro {index}: gênero '{genre_id}' não existe "
+                "em taxonomy/genres.json."
+            )
+
+        key = (normalize_text(name), normalize_text(artist))
+        if key in seen:
+            previous_genre = seen[key]
+            if previous_genre != genre_id:
+                raise ValueError(
+                    f"A música '{name}' - '{artist}' aparece com "
+                    "dois gêneros esperados diferentes."
+                )
+            continue
+
+        seen[key] = genre_id
+        unique_tracks.append(
+            {
+                "track": name,
+                "artist": artist,
+                "expected_genre_id": genre_id,
+                "expected_genre_name": genre_names[genre_id],
+                "language": language,
+                "notes": str(track.get("notes", "")).strip(),
+            }
+        )
+
+    return unique_tracks, genre_names
 
 
 def request_with_retries(method, url, **kwargs):
@@ -452,23 +182,37 @@ def request_with_retries(method, url, **kwargs):
 
     for attempt in range(1, attempts + 1):
         try:
-            response = requests.request(method, url, timeout=timeout, **kwargs)
+            response = requests.request(
+                method,
+                url,
+                timeout=timeout,
+                **kwargs,
+            )
         except requests.RequestException as exc:
             if attempt == attempts:
-                print(f"❌ Falha de rede ao acessar {url}: {exc}")
+                print(f"Falha de rede ao acessar {url}: {exc}")
                 return None
+
             time.sleep(min(0.5 * attempt, 2))
             continue
 
         if response.status_code == 429 and attempt < attempts:
-            retry_after = response.headers.get("Retry-After", "1")
+            retry_after = response.headers.get("Retry-After", "2")
             try:
                 wait_seconds = float(retry_after)
-            except ValueError:
-                wait_seconds = 1.0
-            wait_seconds = max(0.5, min(wait_seconds, 5.0))
-            print(f"⏳ Limite temporário do Spotify. Aguardando {wait_seconds:.1f}s...")
+            except (TypeError, ValueError):
+                wait_seconds = 2.0
+
+            wait_seconds = max(1.0, min(wait_seconds, 20.0))
+            print(
+                f"Limite temporário do Spotify. "
+                f"Aguardando {wait_seconds:.1f}s..."
+            )
             time.sleep(wait_seconds)
+            continue
+
+        if response.status_code >= 500 and attempt < attempts:
+            time.sleep(min(attempt, 3))
             continue
 
         return response
@@ -476,58 +220,78 @@ def request_with_retries(method, url, **kwargs):
     return None
 
 
-def normalize_text(value):
-    value = unicodedata.normalize("NFKD", value or "")
-    value = "".join(ch for ch in value if not unicodedata.combining(ch))
-    value = value.casefold()
-    value = re.sub(r"[^a-z0-9]+", " ", value)
-    return value.strip()
-
-
-def get_auth_url():
-    scopes = "playlist-modify-public playlist-modify-private"
+def get_auth_url(state):
+    scopes = "playlist-modify-private playlist-modify-public"
     params = {
         "client_id": CLIENT_ID,
         "response_type": "code",
         "redirect_uri": REDIRECT_URI,
         "scope": scopes,
+        "state": state,
     }
-    return f"https://accounts.spotify.com/authorize?{urlencode(params)}"
+    return (
+        "https://accounts.spotify.com/authorize?"
+        + urlencode(params)
+    )
 
 
 class CallbackHandler(BaseHTTPRequestHandler):
     def do_GET(self):
-        global auth_code_received
+        global AUTH_CODE_RECEIVED, AUTH_ERROR_RECEIVED
 
-        requested_path = self.path.split("?", 1)[0]
+        requested_path = urlparse(self.path).path
         if requested_path != CALLBACK_PATH:
             self.send_response(404)
             self.end_headers()
             return
 
-        query = self.path.split("?", 1)[-1]
-        params = parse_qs(query)
-        auth_code_received = params.get("code", [None])[0]
+        params = parse_qs(urlparse(self.path).query)
+        returned_state = params.get("state", [None])[0]
+        returned_error = params.get("error", [None])[0]
+        auth_code = params.get("code", [None])[0]
 
-        if auth_code_received:
-            html = """
-            <html>
-              <head><meta charset='utf-8'><title>Spotify</title></head>
-              <body style='font-family: Arial; padding: 24px;'>
-                <h1>✅ Autorização concluída</h1>
-                <p>Você já pode voltar para o terminal.</p>
-              </body>
-            </html>
-            """
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+        if returned_state != AUTH_STATE:
+            AUTH_ERROR_RECEIVED = "O parâmetro de segurança OAuth não corresponde."
+            self.send_response(400)
             self.end_headers()
-            self.wfile.write(html.encode("utf-8"))
+            self.wfile.write(
+                b"OAuth state mismatch. You can close this window."
+            )
             return
 
-        self.send_response(400)
+        if returned_error:
+            AUTH_ERROR_RECEIVED = returned_error
+            self.send_response(400)
+            self.end_headers()
+            self.wfile.write(
+                b"Spotify authorization was not completed."
+            )
+            return
+
+        if not auth_code:
+            AUTH_ERROR_RECEIVED = "Código de autorização não recebido."
+            self.send_response(400)
+            self.end_headers()
+            self.wfile.write(b"Authorization code not received.")
+            return
+
+        AUTH_CODE_RECEIVED = auth_code
+        self.send_response(200)
+        self.send_header(
+            "Content-Type",
+            "text/html; charset=utf-8",
+        )
         self.end_headers()
-        self.wfile.write(b"Authorization code not received.")
+        html = """
+        <html>
+          <head><meta charset="utf-8"><title>Spotify</title></head>
+          <body style="font-family:Arial;padding:24px">
+            <h1>Autorização concluída</h1>
+            <p>Você já pode voltar ao terminal.</p>
+          </body>
+        </html>
+        """
+        self.wfile.write(html.encode("utf-8"))
 
     def log_message(self, format, *args):
         return
@@ -541,34 +305,52 @@ def start_callback_server():
 
 def open_in_browser(url):
     try:
-        webbrowser.open(url, new=1, autoraise=True)
-        return True
+        if webbrowser.open(url, new=1, autoraise=True):
+            return
     except Exception:
         pass
 
     if pyperclip is not None:
         try:
             pyperclip.copy(url)
-            print("🔗 Link copiado para a área de transferência.")
+            print("Link de autorização copiado para a área de transferência.")
         except Exception:
             pass
 
-    print("Abra este link no navegador para autorizar:")
+    print("Abra este endereço no navegador:")
     print(url)
-    return False
 
 
 def wait_for_auth_code(server, timeout_seconds=120):
     started_at = time.time()
-    while auth_code_received is None and (time.time() - started_at) < timeout_seconds:
-        server.handle_request()
-    server.server_close()
-    return auth_code_received
+
+    try:
+        while (
+            AUTH_CODE_RECEIVED is None
+            and AUTH_ERROR_RECEIVED is None
+            and (time.time() - started_at) < timeout_seconds
+        ):
+            server.handle_request()
+    finally:
+        server.server_close()
+
+    if AUTH_ERROR_RECEIVED:
+        print(f"Falha na autorização: {AUTH_ERROR_RECEIVED}")
+        return None
+
+    if AUTH_CODE_RECEIVED is None:
+        print("Tempo esgotado aguardando autorização.")
+        return None
+
+    return AUTH_CODE_RECEIVED
 
 
 def get_token_from_code(auth_code):
-    auth_str = f"{CLIENT_ID}:{CLIENT_SECRET}"
-    encoded_auth = base64.b64encode(auth_str.encode()).decode()
+    auth_value = f"{CLIENT_ID}:{CLIENT_SECRET}"
+    encoded_auth = base64.b64encode(
+        auth_value.encode("utf-8")
+    ).decode("ascii")
+
     headers = {
         "Authorization": f"Basic {encoded_auth}",
         "Content-Type": "application/x-www-form-urlencoded",
@@ -585,23 +367,29 @@ def get_token_from_code(auth_code):
         headers=headers,
         data=data,
     )
+
     if response is not None and response.status_code == 200:
         return response.json().get("access_token")
 
     if response is not None:
-        print(f"❌ Erro ao obter token ({response.status_code}): {response.text}")
+        print(
+            f"Erro ao obter token ({response.status_code}): "
+            f"{response.text}"
+        )
+
     return None
 
 
-def create_playlist(name, token, is_public=False, description=""):
+def create_playlist(name, token, description):
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
     }
     payload = {
         "name": name,
-        "public": is_public,
-        "description": description or "Playlist criada automaticamente pelo gerarPlaylistTeste.py",
+        "public": False,
+        "collaborative": False,
+        "description": description,
     }
 
     response = request_with_retries(
@@ -610,53 +398,138 @@ def create_playlist(name, token, is_public=False, description=""):
         headers=headers,
         json=payload,
     )
+
     if response is not None and response.status_code == 201:
-        return response.json().get("id"), response.json().get("external_urls", {}).get("spotify")
+        data = response.json()
+        return (
+            data.get("id"),
+            data.get("external_urls", {}).get("spotify"),
+        )
 
     if response is not None:
-        print(f"❌ Erro ao criar playlist ({response.status_code}): {response.text}")
+        print(
+            f"Erro ao criar playlist ({response.status_code}): "
+            f"{response.text}"
+        )
+
     return None, None
 
 
-def choose_best_track(song_name, items):
-    target = normalize_text(song_name)
-    for item in items:
-        if normalize_text(item.get("name", "")) == target:
-            return item
+def score_candidate(expected_track, candidate):
+    """Compara a faixa candidata com título e artista informados manualmente."""
+    title_score = similarity(
+        expected_track["track"],
+        candidate.get("name", ""),
+    )
+
+    artist_names = [
+        artist.get("name", "")
+        for artist in candidate.get("artists", [])
+        if artist.get("name")
+    ]
+    combined_artists = " ".join(artist_names)
+    artist_score = similarity(
+        expected_track["artist"],
+        combined_artists,
+    )
+
+    total_score = (
+        (title_score * 65.0)
+        + (artist_score * 35.0)
+    )
+
+    return total_score, title_score, artist_score
+
+
+def choose_best_track(expected_track, items):
+    scored_items = []
 
     for item in items:
-        normalized_name = normalize_text(item.get("name", ""))
-        if target in normalized_name or normalized_name in target:
-            return item
+        uri = item.get("uri")
+        if not uri:
+            continue
 
-    return items[0] if items else None
+        total, title_score, artist_score = score_candidate(
+            expected_track,
+            item,
+        )
+        scored_items.append(
+            (total, title_score, artist_score, item)
+        )
+
+    if not scored_items:
+        return None
+
+    scored_items.sort(key=lambda result: result[0], reverse=True)
+    total, title_score, artist_score, selected = scored_items[0]
+
+    # Não escolher o primeiro resultado apenas por existir.
+    # O título e o artista precisam corresponder de forma suficientemente forte.
+    if (
+        total < MATCH_MIN_SCORE
+        or title_score < MATCH_MIN_TITLE
+        or artist_score < MATCH_MIN_ARTIST
+    ):
+        return None
+
+    return selected
 
 
-def search_track_uri(song_name, token):
-    headers = {"Authorization": f"Bearer {token}"}
-    attempts = [
-        {"q": f'track:"{song_name}"', "type": "track", "limit": 10, "market": "BR"},
-        {"q": song_name, "type": "track", "limit": 10, "market": "BR"},
+def search_track_uri(expected_track, token):
+    headers = {
+        "Authorization": f"Bearer {token}",
+    }
+
+    # Primeira tentativa: título e artista, para reduzir homônimos e covers.
+    search_queries = [
+        (
+            f'track:"{expected_track["track"]}" '
+            f'artist:"{expected_track["artist"]}"'
+        ),
+        f'track:"{expected_track["track"]}"',
     ]
 
-    for params in attempts:
+    seen_uris = set()
+
+    for query in search_queries:
+        params = {
+            "q": query,
+            "type": "track",
+            "limit": MAX_SEARCH_RESULTS,
+            "market": "BR",
+        }
+
         response = request_with_retries(
             "GET",
             "https://api.spotify.com/v1/search",
             headers=headers,
             params=params,
         )
-        if response is None or response.status_code != 200:
+
+        if response is None:
+            continue
+
+        if response.status_code != 200:
+            print(
+                f"Falha na busca ({response.status_code}) para "
+                f"'{expected_track['track']}': {response.text}"
+            )
             continue
 
         items = response.json().get("tracks", {}).get("items", [])
-        selected = choose_best_track(song_name, items)
-        if selected:
-            artists = ", ".join(artist.get("name", "") for artist in selected.get("artists", []))
-            label = f"{selected.get('name', song_name)} - {artists}".strip(" -")
-            return selected.get("uri"), label
+        unique_items = []
 
-    return None, None
+        for item in items:
+            uri = item.get("uri")
+            if uri and uri not in seen_uris:
+                seen_uris.add(uri)
+                unique_items.append(item)
+
+        selected = choose_best_track(expected_track, unique_items)
+        if selected:
+            return selected.get("uri")
+
+    return None
 
 
 def add_tracks_to_playlist(playlist_id, track_uris, token):
@@ -665,123 +538,185 @@ def add_tracks_to_playlist(playlist_id, track_uris, token):
         "Content-Type": "application/json",
     }
 
-    for i in range(0, len(track_uris), 100):
-        batch = track_uris[i:i + 100]
+    # A API atual usa /items. O limite documentado é de 100 itens por chamada.
+    for start in range(0, len(track_uris), 100):
+        batch = track_uris[start:start + 100]
         response = request_with_retries(
             "POST",
-            f"https://api.spotify.com/v1/playlists/{playlist_id}/tracks",
+            f"https://api.spotify.com/v1/playlists/{playlist_id}/items",
             headers=headers,
             json={"uris": batch},
         )
+
         if response is None or response.status_code not in (200, 201):
             if response is not None:
-                print(f"❌ Erro ao adicionar músicas ({response.status_code}): {response.text}")
+                print(
+                    "Erro ao adicionar músicas "
+                    f"({response.status_code}): {response.text}"
+                )
             return False
+
     return True
 
 
-def get_all_tracks_unique():
-    all_tracks = []
-    for tracks in GRUPOS_DE_MUSICAS.values():
-        all_tracks.extend(tracks)
-
-    seen = set()
-    unique_tracks = []
-    for track in all_tracks:
-        key = normalize_text(track)
-        if key not in seen:
-            seen.add(key)
-            unique_tracks.append(track)
-    return all_tracks, unique_tracks
-
-
 def run_dry_mode():
-    all_tracks, unique_tracks = get_all_tracks_unique()
-    print(f"Grupos carregados: {len(GRUPOS_DE_MUSICAS)}")
-    print(f"Total informado: {len(all_tracks)} músicas")
-    print(f"Únicas para buscar no Spotify: {len(unique_tracks)} músicas")
-    print("Primeiras 15 músicas:")
-    for song in unique_tracks[:15]:
-        print(f"- {song}")
+    try:
+        tracks, genre_names = load_reference_data()
+    except (OSError, json.JSONDecodeError, ValueError, KeyError) as exc:
+        print(f"Erro ao validar a base de teste: {exc}")
+        return 1
+
+    counts = Counter(
+        track["expected_genre_id"]
+        for track in tracks
+    )
+
+    print("\n=== VALIDAÇÃO DA BASE DE TESTE ===\n")
+    print(f"Arquivo de dados: {DATA_FILE.relative_to(BASE_DIR)}")
+    print(f"Arquivo de taxonomia: {TAXONOMY_FILE.relative_to(BASE_DIR)}")
+    print(f"Total de músicas únicas: {len(tracks)}")
+    print(f"Gêneros cadastrados na taxonomia: {len(genre_names)}")
+    print("\nMúsicas por gênero:")
+
+    for genre_id, quantity in sorted(
+        counts.items(),
+        key=lambda item: genre_names[item[0]].casefold(),
+    ):
+        print(f"- {genre_names[genre_id]}: {quantity}")
+
+    print("\nPrimeiras 10 músicas:")
+    for track in tracks[:10]:
+        print(
+            f"- {track['track']} — {track['artist']} "
+            f"-> {track['expected_genre_name']}"
+        )
+
+    print("\nValidação concluída. Nenhuma conexão com o Spotify foi realizada.")
+    return 0
 
 
 def main():
-    global TOKEN
+    global TOKEN, AUTH_STATE
 
     if "--dry-run" in sys.argv:
-        run_dry_mode()
-        return 0
+        return run_dry_mode()
 
-    if not CLIENT_ID or not CLIENT_SECRET:
-        print("❌ Credenciais do Spotify não encontradas no arquivo .env")
-        print("Defina SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET e SPOTIFY_REDIRECT_URI.")
+    try:
+        tracks, genre_names = load_reference_data()
+    except (OSError, json.JSONDecodeError, ValueError, KeyError) as exc:
+        print(f"Erro ao carregar os arquivos do projeto: {exc}")
         return 1
 
-    all_tracks, unique_tracks = get_all_tracks_unique()
+    if not CLIENT_ID or not CLIENT_SECRET:
+        print("Credenciais do Spotify não encontradas no arquivo .env.")
+        print(
+            "Configure SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET "
+            "e SPOTIFY_REDIRECT_URI."
+        )
+        return 1
 
     print("\n=== GERADOR DE PLAYLIST DE TESTE ===\n")
     print(f"Playlist alvo: {PLAYLIST_NAME}")
-    print(f"Total de músicas recebidas: {len(all_tracks)}")
-    print(f"Músicas únicas após remover repetidas: {len(unique_tracks)}\n")
-    print("O navegador será aberto para autorizar no Spotify.\n")
+    print(f"Total de músicas na base: {len(tracks)}")
+    print("A playlist será criada como privada.")
+    print("O navegador será aberto para autorizar o acesso.\n")
 
-    auth_url = get_auth_url()
-    server = start_callback_server()
-    open_in_browser(auth_url)
+    AUTH_STATE = secrets.token_urlsafe(24)
 
-    code = wait_for_auth_code(server)
-    if not code:
-        print("❌ Não foi possível capturar o código de autorização.")
+    try:
+        server = start_callback_server()
+    except OSError as exc:
+        print(
+            f"Não foi possível abrir o endereço local "
+            f"{CALLBACK_HOST}:{CALLBACK_PORT}: {exc}"
+        )
+        print("Verifique se a porta está livre e se a Redirect URI está correta.")
         return 1
 
-    TOKEN = get_token_from_code(code)
+    open_in_browser(get_auth_url(AUTH_STATE))
+    auth_code = wait_for_auth_code(server)
+
+    if not auth_code:
+        return 1
+
+    TOKEN = get_token_from_code(auth_code)
     if not TOKEN:
         return 1
 
     found_uris = []
     not_found = []
+    seen_uris = set()
 
-    print("🔎 Buscando músicas no Spotify...")
-    for index, song_name in enumerate(unique_tracks, start=1):
-        track_uri, label = search_track_uri(song_name, TOKEN)
-        if track_uri:
-            found_uris.append(track_uri)
-            print(f"[{index:03d}/{len(unique_tracks)}] ✅ {song_name} -> {label}")
+    print("\nBuscando as faixas informadas no Spotify...")
+    for index, track in enumerate(tracks, start=1):
+        uri = search_track_uri(track, TOKEN)
+
+        if uri and uri not in seen_uris:
+            seen_uris.add(uri)
+            found_uris.append(uri)
+            print(
+                f"[{index:03d}/{len(tracks)}] OK — "
+                f"{track['track']} — {track['artist']} "
+                f"[{track['expected_genre_name']}]"
+            )
+        elif uri:
+            print(
+                f"[{index:03d}/{len(tracks)}] DUPLICADA — "
+                f"{track['track']} — {track['artist']}"
+            )
         else:
-            not_found.append(song_name)
-            print(f"[{index:03d}/{len(unique_tracks)}] ❌ {song_name}")
+            not_found.append(track)
+            print(
+                f"[{index:03d}/{len(tracks)}] REVISAR — "
+                f"{track['track']} — {track['artist']} "
+                f"[{track['expected_genre_name']}]"
+            )
 
     if not found_uris:
-        print("❌ Nenhuma música foi localizada. A playlist não foi criada.")
+        print("Nenhuma faixa foi localizada com correspondência segura.")
+        print("A playlist não foi criada.")
         return 1
 
     description = (
-        f"Playlist criada automaticamente com {len(found_uris)} faixas "
-        f"a partir de uma lista teste em gerarPlaylistTeste.py"
+        "Playlist privada de referência do Spotify Playlist Categorizer. "
+        "As categorias esperadas vêm de uma base de teste curada manualmente."
     )
     playlist_id, playlist_url = create_playlist(
         PLAYLIST_NAME,
         TOKEN,
-        is_public=False,
-        description=description,
+        description,
     )
 
     if not playlist_id:
         return 1
 
     if not add_tracks_to_playlist(playlist_id, found_uris, TOKEN):
+        print("A playlist foi criada, mas houve falha ao adicionar todas as faixas.")
+        if playlist_url:
+            print(f"Playlist: {playlist_url}")
         return 1
 
-    print("\n🎉 Playlist criada com sucesso!")
-    print(f"Faixas adicionadas: {len(found_uris)}")
+    print("\nPlaylist de teste criada com sucesso!")
+    print(f"Faixas adicionadas: {len(found_uris)} de {len(tracks)}")
+
     if playlist_url:
-        print(f"Abrir no Spotify: {playlist_url}")
+        print(f"Link da playlist: {playlist_url}")
 
     if not_found:
-        print(f"\n⚠️ {len(not_found)} músicas não foram encontradas:")
-        for song in not_found:
-            print(f"- {song}")
+        print(
+            f"\n{len(not_found)} faixa(s) não foram localizadas "
+            "com confiança suficiente:"
+        )
+        for track in not_found:
+            print(
+                f"- {track['track']} — {track['artist']} "
+                f"[{track['expected_genre_name']}]"
+            )
 
+    print(
+        "\nA base de referência original permanece em "
+        "data/musicas_teste.json e não foi alterada."
+    )
     return 0
 
 
