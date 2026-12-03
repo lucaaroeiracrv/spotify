@@ -1,0 +1,775 @@
+{
+    "version": "1.0.0",
+    "aliases": {
+        "sertanejo_raiz_moda_de_viola": {
+            "terms": [
+                "sertanejo raiz",
+                "moda de viola",
+                "música caipira",
+                "caipira",
+                "viola caipira",
+                "modão raiz"
+            ],
+            "cues": [
+                "viola caipira em destaque",
+                "dupla caipira",
+                "arranjo acústico tradicional",
+                "temática rural"
+            ],
+            "avoid_confusing_with": [
+                "sertanejo universitário",
+                "country internacional"
+            ]
+        },
+        "sertanejo_universitario": {
+            "terms": [
+                "sertanejo universitário",
+                "sertanejo universitario",
+                "sertanejo moderno"
+            ],
+            "cues": [
+                "produção pop contemporânea",
+                "batida dançante",
+                "refrão de apelo popular",
+                "arranjo moderno de banda sertaneja"
+            ],
+            "avoid_confusing_with": [
+                "sertanejo raiz",
+                "moda de viola"
+            ]
+        },
+        "samba": {
+            "terms": [
+                "samba",
+                "samba de raiz",
+                "samba de roda",
+                "samba-enredo",
+                "samba canção",
+                "samba-canção"
+            ],
+            "cues": [
+                "levada tradicional de samba",
+                "roda de samba",
+                "bateria de escola de samba"
+            ],
+            "avoid_confusing_with": [
+                "pagode",
+                "pagodão baiano",
+                "samba-reggae"
+            ]
+        },
+        "pagode": {
+            "terms": [
+                "pagode",
+                "pagode tradicional",
+                "pagode romântico",
+                "pagode dos anos 90"
+            ],
+            "cues": [
+                "arranjo característico de grupo de pagode",
+                "cavaquinho e/ou banjo acompanhados de tantã e pandeiro",
+                "interpretação típica de pagode"
+            ],
+            "avoid_confusing_with": [
+                "samba tradicional",
+                "pagodão baiano"
+            ]
+        },
+        "mpb_classicos_brasileiros": {
+            "terms": [
+                "mpb",
+                "clássicos brasileiros",
+                "classicos brasileiros",
+                "música popular brasileira",
+                "canção brasileira clássica"
+            ],
+            "cues": [
+                "canção brasileira de repertório clássico ou atemporal",
+                "mistura de estilos com identidade de música popular brasileira",
+                "interpretação e arranjo associados à canção brasileira"
+            ],
+            "artist_examples_not_rules": [
+                "Seu Jorge",
+                "Tim Maia",
+                "Nelson Gonçalves"
+            ],
+            "avoid_confusing_with": [
+                "samba",
+                "pagode",
+                "r&b",
+                "soul",
+                "rock nacional"
+            ],
+            "note": "Os artistas são referências de repertório, não regras automáticas. Avaliar a faixa individualmente."
+        },
+        "funk_antigo": {
+            "terms": [
+                "funk antigo",
+                "funk 90",
+                "funk anos 90",
+                "funk anos 2000",
+                "funk dos bailes",
+                "funk melody antigo"
+            ],
+            "cues": [
+                "estética clássica dos bailes",
+                "batidas e timbres característicos das gravações antigas",
+                "montagem e estrutura de funk clássico"
+            ],
+            "avoid_confusing_with": [
+                "funk contemporâneo",
+                "funk automotivo",
+                "mandelão"
+            ],
+            "note": "Não usar o ano de lançamento como único critério. Uma regravação moderna pode não ser Funk Antigo."
+        },
+        "funk": {
+            "terms": [
+                "funk brasileiro",
+                "funk carioca",
+                "funk paulista",
+                "funk consciente",
+                "funk melody",
+                "funk ostentação"
+            ],
+            "cues": [
+                "batida e vocal de funk brasileiro contemporâneo",
+                "estrutura de baile ou produção atual de funk"
+            ],
+            "avoid_confusing_with": [
+                "funk antigo",
+                "funk automotivo",
+                "mandelão",
+                "funk soul internacional"
+            ]
+        },
+        "funk_automotivo_mandelao": {
+            "terms": [
+                "funk automotivo",
+                "automotivo",
+                "mandelão",
+                "mandelao",
+                "funk mandelão",
+                "montagem automotiva",
+                "paredão",
+                "som automotivo"
+            ],
+            "cues": [
+                "subgrave muito acentuado",
+                "kick seco e pesado",
+                "loops curtos e repetitivos",
+                "montagens vocais e efeitos",
+                "faixa construída para impacto em sistema de som"
+            ],
+            "avoid_confusing_with": [
+                "funk antigo",
+                "funk contemporâneo genérico",
+                "EDM",
+                "bass house"
+            ],
+            "note": "A palavra pancadão isolada é vaga e não deve decidir a classificação."
+        },
+        "rap_nacional": {
+            "terms": [
+                "rap nacional",
+                "rap brasileiro",
+                "hip-hop brasileiro",
+                "trap brasileiro",
+                "drill brasileiro",
+                "boom bap brasileiro"
+            ],
+            "cues": [
+                "vínculo com a cena brasileira de rap",
+                "produção, contexto ou repertório de hip-hop do Brasil"
+            ],
+            "avoid_confusing_with": [
+                "rap internacional",
+                "funk brasileiro"
+            ]
+        },
+        "rock_nacional": {
+            "terms": [
+                "rock nacional",
+                "rock brasileiro",
+                "rock gaúcho",
+                "manguebeat",
+                "rock alternativo brasileiro"
+            ],
+            "cues": [
+                "vínculo com a cena brasileira de rock",
+                "repertório e contexto de rock produzido no Brasil"
+            ],
+            "avoid_confusing_with": [
+                "rock internacional",
+                "heavy metal"
+            ]
+        },
+        "forro_piseiro": {
+            "terms": [
+                "forró",
+                "forro",
+                "piseiro",
+                "pisadinha",
+                "xote",
+                "baião",
+                "forró eletrônico",
+                "forró pé de serra"
+            ],
+            "cues": [
+                "levada característica de forró",
+                "sanfona ou arranjo eletrônico de forró",
+                "ritmo de piseiro"
+            ],
+            "avoid_confusing_with": [
+                "sertanejo universitário",
+                "música regional brasileira",
+                "axé"
+            ]
+        },
+        "axe_musica_baiana": {
+            "terms": [
+                "axé",
+                "axe music",
+                "pagodão baiano",
+                "samba-reggae",
+                "música baiana",
+                "pagode baiano"
+            ],
+            "cues": [
+                "identidade de axé ou cena musical baiana",
+                "percussão e arranjo de pagodão baiano",
+                "levada de samba-reggae"
+            ],
+            "avoid_confusing_with": [
+                "pagode",
+                "samba",
+                "música regional brasileira"
+            ]
+        },
+        "musica_regional_brasileira": {
+            "terms": [
+                "carimbó",
+                "carimbo",
+                "tecnobrega",
+                "lambada",
+                "guitarrada",
+                "toada",
+                "ciranda",
+                "coco",
+                "maracatu",
+                "jongo",
+                "embolada"
+            ],
+            "cues": [
+                "tradição musical regional brasileira não representada por outra categoria"
+            ],
+            "avoid_confusing_with": [
+                "forró/piseiro",
+                "axé/música baiana",
+                "mpb"
+            ]
+        },
+        "reggae_brasileiro": {
+            "terms": [
+                "reggae brasileiro",
+                "reggae maranhense",
+                "reggae do maranhão",
+                "reggae nacional"
+            ],
+            "cues": [
+                "vínculo com a cena brasileira de reggae",
+                "reggae roots produzido na cena brasileira"
+            ],
+            "avoid_confusing_with": [
+                "reggae/ska internacional",
+                "ska",
+                "dub"
+            ]
+        },
+        "rock_internacional": {
+            "terms": [
+                "rock internacional",
+                "classic rock",
+                "alternative rock",
+                "indie rock",
+                "punk rock",
+                "post-punk",
+                "grunge",
+                "garage rock",
+                "shoegaze"
+            ],
+            "cues": [
+                "rock de cena não brasileira",
+                "guitarras e estrutura de rock sem identidade predominante de metal"
+            ],
+            "avoid_confusing_with": [
+                "rock nacional",
+                "heavy metal"
+            ]
+        },
+        "heavy_metal": {
+            "terms": [
+                "heavy metal",
+                "metal",
+                "thrash metal",
+                "death metal",
+                "black metal",
+                "power metal",
+                "doom metal",
+                "metalcore",
+                "deathcore",
+                "nu metal",
+                "progressive metal"
+            ],
+            "cues": [
+                "riffs e linguagem musical característicos do metal",
+                "estrutura e timbres de metal predominantes"
+            ],
+            "avoid_confusing_with": [
+                "hard rock",
+                "rock alternativo",
+                "rock nacional",
+                "rock internacional"
+            ],
+            "note": "Não classificar hard rock ou rock pesado como Heavy Metal sem sinais musicais claros de metal."
+        },
+        "rap_internacional": {
+            "terms": [
+                "rap internacional",
+                "international rap",
+                "hip-hop internacional",
+                "trap internacional",
+                "drill internacional",
+                "boom bap internacional",
+                "old school hip-hop internacional",
+                "grime internacional",
+                "phonk internacional"
+            ],
+            "cues": [
+                "vínculo com cena de rap não brasileira",
+                "flow e produção característicos de hip-hop"
+            ],
+            "avoid_confusing_with": [
+                "rap nacional",
+                "r&b/soul"
+            ]
+        },
+        "pop": {
+            "terms": [
+                "pop",
+                "dance pop",
+                "synth-pop",
+                "indie pop",
+                "electropop",
+                "art pop",
+                "teen pop",
+                "hyperpop",
+                "bedroom pop",
+                "k-pop",
+                "j-pop"
+            ],
+            "cues": [
+                "estrutura de canção pop",
+                "refrão e produção pop predominantes"
+            ],
+            "avoid_confusing_with": [
+                "edm/eletrohits",
+                "disco/dance",
+                "r&b/soul",
+                "música latina"
+            ]
+        },
+        "rnb_soul": {
+            "terms": [
+                "r&b",
+                "rnb",
+                "rhythm and blues",
+                "soul",
+                "neo soul",
+                "contemporary r&b",
+                "classic soul",
+                "motown",
+                "quiet storm",
+                "new jack swing"
+            ],
+            "cues": [
+                "vocais e fraseado associados a R&B ou soul",
+                "groove e arranjo de soul",
+                "harmonia e produção de R&B"
+            ],
+            "avoid_confusing_with": [
+                "pop",
+                "blues",
+                "funk brasileiro"
+            ]
+        },
+        "edm_eletrohits": {
+            "terms": [
+                "edm",
+                "eletrohits",
+                "big room",
+                "festival edm",
+                "electro house",
+                "mainstage",
+                "festival house"
+            ],
+            "cues": [
+                "builds longos",
+                "drops grandes e marcantes",
+                "melodias e sintetizadores de apelo de festival",
+                "estrutura de música eletrônica comercial de mainstage"
+            ],
+            "avoid_confusing_with": [
+                "house de club",
+                "techno",
+                "hardstyle",
+                "eurodance"
+            ]
+        },
+        "eletronica_de_club": {
+            "terms": [
+                "house",
+                "deep house",
+                "tech house",
+                "techno",
+                "minimal techno",
+                "trance",
+                "psytrance",
+                "drum and bass",
+                "dnb",
+                "uk garage",
+                "melodic techno"
+            ],
+            "cues": [
+                "groove contínuo e estrutura de mixagem para pista",
+                "repetição hipnótica ou progressão de DJ set",
+                "identidade de house, techno, trance ou drum and bass"
+            ],
+            "avoid_confusing_with": [
+                "edm de festival",
+                "hardstyle",
+                "hardcore",
+                "eurodance"
+            ]
+        },
+        "eletronica_pesada": {
+            "terms": [
+                "hardstyle",
+                "hardcore",
+                "gabber",
+                "uptempo",
+                "hard techno",
+                "hard dance",
+                "industrial hardcore"
+            ],
+            "cues": [
+                "kick muito agressivo ou distorcido",
+                "andamento e impacto de hard dance",
+                "batidas pesadas e intensas como elemento central"
+            ],
+            "avoid_confusing_with": [
+                "edm/eletrohits",
+                "house",
+                "techno convencional",
+                "eurodance"
+            ]
+        },
+        "country_folk": {
+            "terms": [
+                "country",
+                "folk",
+                "bluegrass",
+                "americana",
+                "outlaw country",
+                "country rock",
+                "singer-songwriter",
+                "indie folk"
+            ],
+            "cues": [
+                "instrumentação acústica ou country",
+                "narrativa e estética folk/country",
+                "identidade americana ou folk tradicional"
+            ],
+            "avoid_confusing_with": [
+                "dark country",
+                "sertanejo raiz/moda de viola"
+            ]
+        },
+        "dark_country": {
+            "terms": [
+                "dark country",
+                "gothic americana",
+                "folk noir",
+                "southern gothic",
+                "dark americana",
+                "gothic country"
+            ],
+            "cues": [
+                "atmosfera sombria ou gótica",
+                "temas narrativos sombrios",
+                "mistura de country/folk com clima cinematográfico, melancólico ou ameaçador"
+            ],
+            "avoid_confusing_with": [
+                "country/folk convencional",
+                "blues",
+                "trilha sonora instrumental"
+            ],
+            "note": "É uma categoria de curadoria com fronteiras flexíveis, não uma classificação universalmente padronizada."
+        },
+        "reggae_ska": {
+            "terms": [
+                "reggae",
+                "roots reggae",
+                "dancehall",
+                "dub",
+                "ska",
+                "rocksteady",
+                "lovers rock",
+                "reggae fusion"
+            ],
+            "cues": [
+                "ritmo e instrumentação característicos de reggae ou ska",
+                "cena internacional de reggae"
+            ],
+            "avoid_confusing_with": [
+                "reggae brasileiro",
+                "samba-reggae"
+            ]
+        },
+        "musica_latina": {
+            "terms": [
+                "música latina",
+                "latin music",
+                "reggaeton",
+                "latin pop",
+                "latin trap",
+                "bachata",
+                "salsa",
+                "merengue",
+                "cumbia",
+                "regional mexicano",
+                "corridos",
+                "ranchera",
+                "tango"
+            ],
+            "cues": [
+                "ritmos e tradições de cenas latino-americanas",
+                "reggaeton, salsa, bachata, cumbia ou regional mexicano predominante"
+            ],
+            "avoid_confusing_with": [
+                "pop internacional genérico",
+                "outros idiomas"
+            ],
+            "note": "Espanhol não é motivo para Outros Idiomas. O estilo musical deve determinar se a faixa entra em Música Latina."
+        },
+        "jazz": {
+            "terms": [
+                "jazz",
+                "bebop",
+                "swing",
+                "cool jazz",
+                "smooth jazz",
+                "jazz fusion",
+                "vocal jazz",
+                "acid jazz",
+                "latin jazz"
+            ],
+            "cues": [
+                "improvisação e linguagem harmônica de jazz",
+                "arranjo de combo ou big band",
+                "swing ou fraseado jazzístico predominante"
+            ],
+            "avoid_confusing_with": [
+                "blues",
+                "lo-fi",
+                "música clássica"
+            ]
+        },
+        "blues": {
+            "terms": [
+                "blues",
+                "delta blues",
+                "chicago blues",
+                "texas blues",
+                "electric blues",
+                "acoustic blues",
+                "soul blues",
+                "blues rock"
+            ],
+            "cues": [
+                "estrutura, fraseado ou harmonia de blues",
+                "guitarra e vocal com linguagem de blues"
+            ],
+            "avoid_confusing_with": [
+                "jazz",
+                "rock",
+                "dark country"
+            ]
+        },
+        "gospel_religiosa": {
+            "terms": [
+                "gospel",
+                "worship",
+                "christian music",
+                "christian pop",
+                "christian rock",
+                "spirituals",
+                "música católica",
+                "louvor"
+            ],
+            "cues": [
+                "contexto de louvor ou adoração",
+                "arranjo e interpretação gospel",
+                "identidade religiosa central"
+            ],
+            "avoid_confusing_with": [
+                "pop",
+                "rock",
+                "r&b/soul"
+            ],
+            "note": "Tema religioso isolado não basta quando o estilo musical claramente pertence a outra categoria."
+        },
+        "musica_classica": {
+            "terms": [
+                "música clássica",
+                "classical",
+                "baroque",
+                "barroco",
+                "romantic classical",
+                "opera",
+                "ópera",
+                "chamber music",
+                "orchestral"
+            ],
+            "cues": [
+                "composição e interpretação de tradição erudita",
+                "orquestra, música de câmara ou ópera"
+            ],
+            "avoid_confusing_with": [
+                "trilha sonora pop",
+                "lo-fi",
+                "ambient eletrônico"
+            ]
+        },
+        "world_music": {
+            "terms": [
+                "world music",
+                "afrobeat",
+                "afrobeats",
+                "amapiano",
+                "highlife",
+                "música andina",
+                "música tradicional africana",
+                "música árabe instrumental",
+                "música indiana instrumental"
+            ],
+            "cues": [
+                "tradição musical regional ou cultural identificável",
+                "ritmos e instrumentos regionais que não tenham categoria própria"
+            ],
+            "avoid_confusing_with": [
+                "outros idiomas",
+                "música latina",
+                "música clássica"
+            ],
+            "note": "Se houver vocais predominantes em idioma fora de português, inglês e espanhol, priorizar Outros Idiomas."
+        },
+        "disco_dance": {
+            "terms": [
+                "disco",
+                "nu-disco",
+                "italo disco",
+                "eurodance",
+                "dance music retrô",
+                "disco music"
+            ],
+            "cues": [
+                "groove disco",
+                "baixo dançante e estética retrô",
+                "estrutura de eurodance ou italo disco"
+            ],
+            "avoid_confusing_with": [
+                "edm de festival",
+                "pop",
+                "house de club"
+            ]
+        },
+        "lofi": {
+            "terms": [
+                "lo-fi",
+                "lofi",
+                "lo-fi hip-hop",
+                "lofi hip hop",
+                "chillhop",
+                "chill beats",
+                "study beats",
+                "beats to relax"
+            ],
+            "cues": [
+                "produção intencionalmente suave ou granulada",
+                "batida relaxada e repetitiva",
+                "estética de lo-fi hip-hop ou chillhop",
+                "instrumental de estudo ou relaxamento com estética lo-fi"
+            ],
+            "avoid_confusing_with": [
+                "hip-hop convencional",
+                "ambient eletrônico",
+                "gravação antiga de baixa qualidade"
+            ],
+            "note": "Não usar Lo-fi como sinônimo de qualquer música instrumental ou de qualquer gravação com ruído."
+        },
+        "outros_idiomas": {
+            "terms": [
+                "russo",
+                "russian",
+                "hindi",
+                "punjabi",
+                "bengali",
+                "francês",
+                "french",
+                "italiano",
+                "italian",
+                "japonês",
+                "japanese",
+                "coreano",
+                "korean",
+                "árabe",
+                "arabic",
+                "turco",
+                "turkish",
+                "alemão",
+                "german",
+                "polonês",
+                "polish",
+                "grego",
+                "greek"
+            ],
+            "cues": [
+                "maior parte dos vocais em idioma diferente de português, inglês ou espanhol"
+            ],
+            "avoid_confusing_with": [
+                "faixas instrumentais",
+                "faixas majoritariamente em português",
+                "faixas majoritariamente em inglês",
+                "faixas majoritariamente em espanhol"
+            ],
+            "note": "Idioma é a regra de entrada, não um gênero musical. Aplicar antes da classificação de estilo."
+        },
+        "outros_indefinido": {
+            "terms": [
+                "outros",
+                "indefinido",
+                "não classificado",
+                "unknown"
+            ],
+            "cues": [
+                "não há evidência suficiente para escolher uma categoria",
+                "estilo não representado pela taxonomia"
+            ],
+            "avoid_confusing_with": [
+                "outros idiomas"
+            ],
+            "note": "Usar como último recurso, não como categoria genérica para músicas difíceis."
+        }
+    }
+}

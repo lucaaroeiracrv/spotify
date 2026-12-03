@@ -1,0 +1,194 @@
+{
+    "version": "1.0.0",
+    "language_policy": {
+        "default_languages": [
+            "pt",
+            "en",
+            "es"
+        ],
+        "other_languages_genre_id": "outros_idiomas",
+        "rule": "Quando a maior parte dos vocais inteligíveis estiver em um idioma diferente de português, inglês ou espanhol, classificar como Outros Idiomas, mesmo que o estilo musical também seja reconhecível. Essa regra não se aplica a faixas instrumentais. Em músicas multilíngues, considerar o idioma predominante nos vocais. Se não for possível determinar com segurança, encaminhar para revisão."
+    },
+    "genres": [
+        {
+            "id": "sertanejo_raiz_moda_de_viola",
+            "name": "Sertanejo Raiz / Moda de Viola",
+            "description": "Sertanejo tradicional e música caipira, com destaque para viola caipira, duplas, arranjos acústicos e narrativas rurais."
+        },
+        {
+            "id": "sertanejo_universitario",
+            "name": "Sertanejo Universitário",
+            "description": "Sertanejo de produção mais moderna e popular, frequentemente com influência de pop, batidas dançantes, refrões marcantes e arranjos de banda contemporânea."
+        },
+        {
+            "id": "samba",
+            "name": "Samba",
+            "description": "Samba brasileiro em suas formas tradicionais, de raiz, de roda, samba-canção e samba-enredo. Usar quando a identidade predominante for samba e não pagode ou uma vertente regional mais específica."
+        },
+        {
+            "id": "pagode",
+            "name": "Pagode",
+            "description": "Pagode brasileiro, incluindo pagode tradicional e romântico, reconhecido pelo formato de grupo, levada, instrumentação e interpretação características. Não usar para todo samba; pagodão baiano fica em Axé / Música Baiana."
+        },
+        {
+            "id": "mpb_classicos_brasileiros",
+            "name": "MPB / Clássicos Brasileiros",
+            "description": "Canção popular brasileira de repertório clássico ou atemporal, com identidade brasileira e mistura de estilos. Inclui faixas de artistas como Seu Jorge, Tim Maia e Nelson Gonçalves quando a música se encaixar nessa proposta. Não classificar automaticamente todas as faixas desses artistas aqui: uma faixa claramente soul, samba ou rock deve seguir sua identidade musical predominante."
+        },
+        {
+            "id": "funk_antigo",
+            "name": "Funk Antigo",
+            "description": "Funk brasileiro associado à sonoridade clássica dos bailes e das décadas de 1990 e 2000. Considerar a estética rítmica e de produção da faixa, não apenas o ano de lançamento."
+        },
+        {
+            "id": "funk",
+            "name": "Funk",
+            "description": "Funk brasileiro contemporâneo que não se encaixe de forma mais específica em Funk Antigo ou Funk Automotivo / Mandelão."
+        },
+        {
+            "id": "funk_automotivo_mandelao",
+            "name": "Funk Automotivo / Mandelão",
+            "description": "Funk brasileiro com ênfase em graves muito destacados, batidas secas ou repetitivas, montagens e impacto em sistemas de som. Inclui faixas identificadas como automotivo ou mandelão. A palavra pancadão, sozinha, não é suficiente para classificar uma faixa aqui."
+        },
+        {
+            "id": "rap_nacional",
+            "name": "Rap Nacional",
+            "description": "Rap e hip-hop da cena brasileira, incluindo suas diferentes sonoridades. A classificação considera a cena e o contexto brasileiro, não apenas o idioma português."
+        },
+        {
+            "id": "rock_nacional",
+            "name": "Rock Nacional",
+            "description": "Rock da cena brasileira, desde repertório clássico até vertentes alternativas e independentes. Heavy Metal deve ser classificado separadamente."
+        },
+        {
+            "id": "forro_piseiro",
+            "name": "Forró / Piseiro",
+            "description": "Forró brasileiro tradicional ou moderno, incluindo xote, baião, forró eletrônico e piseiro, quando a identidade predominante vier dessa família musical."
+        },
+        {
+            "id": "axe_musica_baiana",
+            "name": "Axé / Música Baiana",
+            "description": "Axé e estilos fortemente associados à cena musical baiana, incluindo pagodão baiano e samba-reggae. Usar esta categoria em vez de Pagode quando a identidade específica for pagodão baiano."
+        },
+        {
+            "id": "musica_regional_brasileira",
+            "name": "Música Regional Brasileira",
+            "description": "Estilos regionais brasileiros que não tenham uma categoria própria nesta taxonomia, como carimbó, tecnobrega e lambada. Não usar quando a faixa se encaixar claramente em Forró / Piseiro ou Axé / Música Baiana."
+        },
+        {
+            "id": "reggae_brasileiro",
+            "name": "Reggae Brasileiro",
+            "description": "Reggae associado à cena brasileira, incluindo reggae roots brasileiro e vertentes regionais. Usar Reggae / Ska para a cena internacional."
+        },
+        {
+            "id": "rock_internacional",
+            "name": "Rock Internacional",
+            "description": "Rock de cenas não brasileiras, incluindo rock clássico, alternativo, indie, punk, grunge e vertentes relacionadas. Heavy Metal fica em categoria própria."
+        },
+        {
+            "id": "heavy_metal",
+            "name": "Heavy Metal",
+            "description": "Heavy Metal e estilos derivados, reconhecidos por riffs e estruturas características do metal. Não classificar automaticamente todo rock pesado como metal."
+        },
+        {
+            "id": "rap_internacional",
+            "name": "Rap Internacional",
+            "description": "Rap e hip-hop de cenas não brasileiras, incluindo trap, drill, boom bap e outras vertentes. A classificação considera a cena e o contexto, não apenas o idioma."
+        },
+        {
+            "id": "pop",
+            "name": "Pop",
+            "description": "Música pop quando essa for a identidade predominante e não houver uma categoria mais específica, como Música Latina, Disco / Dance ou R&B / Soul."
+        },
+        {
+            "id": "rnb_soul",
+            "name": "R&B / Soul",
+            "description": "R&B e soul, incluindo sonoridades clássicas e contemporâneas. Uma faixa de artista brasileiro pode entrar aqui quando a própria música tiver identidade predominantemente soul ou R&B."
+        },
+        {
+            "id": "edm_eletrohits",
+            "name": "EDM / Eletrohits",
+            "description": "Eletrônica dançante de apelo comercial ou de grandes festivais, com builds, drops e melodias marcantes, como big room e electro house de festival. EDM pode ser usado como termo amplo; nesta taxonomia, esta categoria representa principalmente essa sonoridade de festival."
+        },
+        {
+            "id": "eletronica_de_club",
+            "name": "Eletrônica de Club",
+            "description": "Eletrônica orientada à pista e à cultura de clubes, como house, techno, trance, drum and bass e vertentes próximas, quando não predominar a estética de festival ou de hard dance."
+        },
+        {
+            "id": "eletronica_pesada",
+            "name": "Eletrônica Pesada",
+            "description": "Eletrônica de alta intensidade e batidas agressivas, como hardstyle, hardcore, gabber, uptempo e hard techno quando o peso e a agressividade forem a característica central."
+        },
+        {
+            "id": "country_folk",
+            "name": "Country / Folk",
+            "description": "Country, folk, bluegrass e americana, incluindo canções acústicas e de narrativa tradicional, desde que a estética sombria de Dark Country não seja predominante."
+        },
+        {
+            "id": "dark_country",
+            "name": "Dark Country",
+            "description": "Country, folk ou americana com atmosfera sombria, melancólica, gótica ou cinematográfica. É uma categoria prática de curadoria; suas fronteiras podem se sobrepor a Gothic Americana, Folk Noir e Alternative Country."
+        },
+        {
+            "id": "reggae_ska",
+            "name": "Reggae / Ska",
+            "description": "Reggae e ska de cenas não brasileiras, incluindo roots reggae, dancehall, dub e rocksteady. Reggae associado à cena brasileira fica em Reggae Brasileiro."
+        },
+        {
+            "id": "musica_latina",
+            "name": "Música Latina",
+            "description": "Estilos ligados às cenas musicais latino-americanas, como reggaeton, salsa, bachata, cumbia, merengue e regional mexicano. O idioma espanhol, sozinho, não determina esta categoria."
+        },
+        {
+            "id": "jazz",
+            "name": "Jazz",
+            "description": "Jazz e vertentes como bebop, swing, cool jazz, smooth jazz, vocal jazz e jazz fusion, quando a linguagem do jazz for predominante."
+        },
+        {
+            "id": "blues",
+            "name": "Blues",
+            "description": "Blues tradicional e suas vertentes elétricas ou acústicas. Blues Rock entra aqui quando a linguagem do blues predominar; caso contrário, classificar como rock."
+        },
+        {
+            "id": "gospel_religiosa",
+            "name": "Gospel / Religiosa",
+            "description": "Gospel, worship, spirituals e música religiosa quando a identidade de louvor, culto ou música cristã for central. Uma música apenas com letra sobre fé, mas claramente identificada por outro gênero, deve seguir sua sonoridade predominante."
+        },
+        {
+            "id": "musica_classica",
+            "name": "Música Clássica",
+            "description": "Música erudita de tradição clássica, incluindo repertório barroco, clássico, romântico, ópera, música de câmara e orquestral."
+        },
+        {
+            "id": "world_music",
+            "name": "World Music",
+            "description": "Músicas cuja identidade principal esteja ligada a tradições ou cenas regionais não cobertas pelas demais categorias, como afrobeat, afrobeats, amapiano e tradições instrumentais regionais. Se os vocais predominantes estiverem em idioma fora de português, inglês ou espanhol, aplicar Outros Idiomas."
+        },
+        {
+            "id": "disco_dance",
+            "name": "Disco / Dance",
+            "description": "Disco, nu-disco, italo disco e eurodance, especialmente quando a estética disco ou dance retrô for mais importante que a estrutura de EDM de festival."
+        },
+        {
+            "id": "lofi",
+            "name": "Lo-fi",
+            "description": "Lo-fi, lo-fi hip-hop, chillhop e faixas instrumentais relaxantes cuja estética central seja intimista, suave, repetitiva ou deliberadamente de baixa fidelidade. Não usar apenas porque uma gravação antiga tem ruído ou baixa qualidade."
+        },
+        {
+            "id": "outros_idiomas",
+            "name": "Outros Idiomas",
+            "description": "Categoria de organização por idioma para músicas cujos vocais predominantes estejam em idiomas diferentes de português, inglês ou espanhol, como russo, hindi, francês e italiano. Esta regra tem prioridade sobre o gênero musical. Não se aplica a faixas instrumentais."
+        },
+        {
+            "id": "outros_indefinido",
+            "name": "Outros / Indefinido",
+            "description": "Categoria de reserva para faixas que não se encaixem em nenhuma categoria ou cuja classificação não possa ser determinada com confiança. Deve ser usada com moderação e, quando houver dúvida, encaminhada para revisão."
+        }
+    ],
+    "implementation_constraints": [
+        "A taxonomia é independente da API do Spotify. Antes de implementar coleta, análise ou classificação com dados obtidos da plataforma, revisar os Termos e a Política de Desenvolvedor vigentes.",
+        "A Política de Desenvolvedor do Spotify proíbe analisar Spotify Content ou Spotify Service para diversos fins e proíbe inserir Spotify Content em modelos de ML/IA. Não enviar metadados, áudio, letras ou outros dados do Spotify a serviços externos de IA sem autorização expressa aplicável.",
+        "A classificação por idioma exige uma fonte de informação autorizada e confiável; a API do Spotify não deve ser presumida como fornecedora de letras ou de um campo de idioma suficiente."
+    ]
+}
