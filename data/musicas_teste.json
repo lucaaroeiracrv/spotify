@@ -1,0 +1,469 @@
+{
+    "version": "1.0.0",
+    "description": "Base de referência manual para testar o gerador de playlist. O gênero esperado é definido pelo projeto, não inferido a partir dos dados retornados pelo Spotify.",
+    "source": "curadoria_manual",
+    "tracks": [
+        {
+            "track": "Chico Mineiro",
+            "artist": "Tonico & Tinoco",
+            "expected_genre_id": "sertanejo_raiz_moda_de_viola",
+            "language": "pt"
+        },
+        {
+            "track": "Pagode em Brasília",
+            "artist": "Tião Carreiro & Pardinho",
+            "expected_genre_id": "sertanejo_raiz_moda_de_viola",
+            "language": "pt"
+        },
+        {
+            "track": "Ai Se Eu Te Pego",
+            "artist": "Michel Teló",
+            "expected_genre_id": "sertanejo_universitario",
+            "language": "pt"
+        },
+        {
+            "track": "Camaro Amarelo",
+            "artist": "Munhoz & Mariano",
+            "expected_genre_id": "sertanejo_universitario",
+            "language": "pt"
+        },
+        {
+            "track": "Trem das Onze",
+            "artist": "Adoniran Barbosa",
+            "expected_genre_id": "samba",
+            "language": "pt"
+        },
+        {
+            "track": "O Mundo é um Moinho",
+            "artist": "Cartola",
+            "expected_genre_id": "samba",
+            "language": "pt"
+        },
+        {
+            "track": "Cheia de Manias",
+            "artist": "Raça Negra",
+            "expected_genre_id": "pagode",
+            "language": "pt"
+        },
+        {
+            "track": "Tá Escrito",
+            "artist": "Grupo Revelação",
+            "expected_genre_id": "pagode",
+            "language": "pt"
+        },
+        {
+            "track": "Como Nossos Pais",
+            "artist": "Elis Regina",
+            "expected_genre_id": "mpb_classicos_brasileiros",
+            "language": "pt"
+        },
+        {
+            "track": "A Volta do Boêmio",
+            "artist": "Nelson Gonçalves",
+            "expected_genre_id": "mpb_classicos_brasileiros",
+            "language": "pt"
+        },
+        {
+            "track": "Tive Razão",
+            "artist": "Seu Jorge",
+            "expected_genre_id": "mpb_classicos_brasileiros",
+            "language": "pt"
+        },
+        {
+            "track": "Rap da Felicidade",
+            "artist": "Cidinho & Doca",
+            "expected_genre_id": "funk_antigo",
+            "language": "pt"
+        },
+        {
+            "track": "Cerol na Mão",
+            "artist": "Bonde do Tigrão",
+            "expected_genre_id": "funk_antigo",
+            "language": "pt"
+        },
+        {
+            "track": "Vai Malandra",
+            "artist": "Anitta",
+            "expected_genre_id": "funk",
+            "language": "pt"
+        },
+        {
+            "track": "Bum Bum Tam Tam",
+            "artist": "MC Fioti",
+            "expected_genre_id": "funk",
+            "language": "pt"
+        },
+        {
+            "track": "Automotivo Bibi Fogosa",
+            "artist": "Bibi Babydoll",
+            "expected_genre_id": "funk_automotivo_mandelao",
+            "language": "pt"
+        },
+        {
+            "track": "Montagem - PR Funk",
+            "artist": "DJ Arana",
+            "expected_genre_id": "funk_automotivo_mandelao",
+            "language": "pt"
+        },
+        {
+            "track": "Diário de um Detento",
+            "artist": "Racionais MC's",
+            "expected_genre_id": "rap_nacional",
+            "language": "pt"
+        },
+        {
+            "track": "AmarElo",
+            "artist": "Emicida",
+            "expected_genre_id": "rap_nacional",
+            "language": "pt"
+        },
+        {
+            "track": "Tempo Perdido",
+            "artist": "Legião Urbana",
+            "expected_genre_id": "rock_nacional",
+            "language": "pt"
+        },
+        {
+            "track": "Meu Erro",
+            "artist": "Os Paralamas do Sucesso",
+            "expected_genre_id": "rock_nacional",
+            "language": "pt"
+        },
+        {
+            "track": "Recairei",
+            "artist": "Os Barões da Pisadinha",
+            "expected_genre_id": "forro_piseiro",
+            "language": "pt"
+        },
+        {
+            "track": "Esperando na Janela",
+            "artist": "Gilberto Gil",
+            "expected_genre_id": "forro_piseiro",
+            "language": "pt"
+        },
+        {
+            "track": "Eva",
+            "artist": "Banda Eva",
+            "expected_genre_id": "axe_musica_baiana",
+            "language": "pt"
+        },
+        {
+            "track": "Faraó Divindade do Egito",
+            "artist": "Margareth Menezes",
+            "expected_genre_id": "axe_musica_baiana",
+            "language": "pt"
+        },
+        {
+            "track": "No Meio do Pitiú",
+            "artist": "Dona Onete",
+            "expected_genre_id": "musica_regional_brasileira",
+            "language": "pt"
+        },
+        {
+            "track": "Chorando se Foi",
+            "artist": "Kaoma",
+            "expected_genre_id": "musica_regional_brasileira",
+            "language": "pt"
+        },
+        {
+            "track": "Sorri, Sou Rei",
+            "artist": "Natiruts",
+            "expected_genre_id": "reggae_brasileiro",
+            "language": "pt"
+        },
+        {
+            "track": "A Sombra da Maldade",
+            "artist": "Cidade Negra",
+            "expected_genre_id": "reggae_brasileiro",
+            "language": "pt"
+        },
+        {
+            "track": "Smells Like Teen Spirit",
+            "artist": "Nirvana",
+            "expected_genre_id": "rock_internacional",
+            "language": "en"
+        },
+        {
+            "track": "Hotel California",
+            "artist": "Eagles",
+            "expected_genre_id": "rock_internacional",
+            "language": "en"
+        },
+        {
+            "track": "Master of Puppets",
+            "artist": "Metallica",
+            "expected_genre_id": "heavy_metal",
+            "language": "en"
+        },
+        {
+            "track": "Fear of the Dark",
+            "artist": "Iron Maiden",
+            "expected_genre_id": "heavy_metal",
+            "language": "en"
+        },
+        {
+            "track": "Lose Yourself",
+            "artist": "Eminem",
+            "expected_genre_id": "rap_internacional",
+            "language": "en"
+        },
+        {
+            "track": "N.Y. State of Mind",
+            "artist": "Nas",
+            "expected_genre_id": "rap_internacional",
+            "language": "en"
+        },
+        {
+            "track": "Bad Romance",
+            "artist": "Lady Gaga",
+            "expected_genre_id": "pop",
+            "language": "en"
+        },
+        {
+            "track": "Blinding Lights",
+            "artist": "The Weeknd",
+            "expected_genre_id": "pop",
+            "language": "en"
+        },
+        {
+            "track": "Let's Get It On",
+            "artist": "Marvin Gaye",
+            "expected_genre_id": "rnb_soul",
+            "language": "en"
+        },
+        {
+            "track": "Azul da Cor do Mar",
+            "artist": "Tim Maia",
+            "expected_genre_id": "rnb_soul",
+            "language": "pt"
+        },
+        {
+            "track": "Animals",
+            "artist": "Martin Garrix",
+            "expected_genre_id": "edm_eletrohits",
+            "language": "en"
+        },
+        {
+            "track": "Levels",
+            "artist": "Avicii",
+            "expected_genre_id": "edm_eletrohits",
+            "language": "en"
+        },
+        {
+            "track": "One Kiss",
+            "artist": "Calvin Harris",
+            "expected_genre_id": "eletronica_de_club",
+            "language": "en"
+        },
+        {
+            "track": "Strobe",
+            "artist": "deadmau5",
+            "expected_genre_id": "eletronica_de_club",
+            "language": "instrumental"
+        },
+        {
+            "track": "Dragonborn",
+            "artist": "Headhunterz",
+            "expected_genre_id": "eletronica_pesada",
+            "language": "instrumental"
+        },
+        {
+            "track": "World of Madness",
+            "artist": "Headhunterz",
+            "expected_genre_id": "eletronica_pesada",
+            "language": "instrumental"
+        },
+        {
+            "track": "Take Me Home, Country Roads",
+            "artist": "John Denver",
+            "expected_genre_id": "country_folk",
+            "language": "en"
+        },
+        {
+            "track": "Jolene",
+            "artist": "Dolly Parton",
+            "expected_genre_id": "country_folk",
+            "language": "en"
+        },
+        {
+            "track": "The Devil Wears a Suit and Tie",
+            "artist": "Colter Wall",
+            "expected_genre_id": "dark_country",
+            "language": "en"
+        },
+        {
+            "track": "Hell's Comin' with Me",
+            "artist": "Poor Man's Poison",
+            "expected_genre_id": "dark_country",
+            "language": "en"
+        },
+        {
+            "track": "Three Little Birds",
+            "artist": "Bob Marley & The Wailers",
+            "expected_genre_id": "reggae_ska",
+            "language": "en"
+        },
+        {
+            "track": "A Message to You, Rudy",
+            "artist": "The Specials",
+            "expected_genre_id": "reggae_ska",
+            "language": "en"
+        },
+        {
+            "track": "Gasolina",
+            "artist": "Daddy Yankee",
+            "expected_genre_id": "musica_latina",
+            "language": "es"
+        },
+        {
+            "track": "Vivir Mi Vida",
+            "artist": "Marc Anthony",
+            "expected_genre_id": "musica_latina",
+            "language": "es"
+        },
+        {
+            "track": "Take Five",
+            "artist": "The Dave Brubeck Quartet",
+            "expected_genre_id": "jazz",
+            "language": "instrumental"
+        },
+        {
+            "track": "So What",
+            "artist": "Miles Davis",
+            "expected_genre_id": "jazz",
+            "language": "instrumental"
+        },
+        {
+            "track": "The Thrill Is Gone",
+            "artist": "B.B. King",
+            "expected_genre_id": "blues",
+            "language": "en"
+        },
+        {
+            "track": "Pride and Joy",
+            "artist": "Stevie Ray Vaughan",
+            "expected_genre_id": "blues",
+            "language": "en"
+        },
+        {
+            "track": "Oh Happy Day",
+            "artist": "Edwin Hawkins Singers",
+            "expected_genre_id": "gospel_religiosa",
+            "language": "en"
+        },
+        {
+            "track": "Oceans (Where Feet May Fail)",
+            "artist": "Hillsong UNITED",
+            "expected_genre_id": "gospel_religiosa",
+            "language": "en"
+        },
+        {
+            "track": "Clair de Lune",
+            "artist": "Claude Debussy",
+            "expected_genre_id": "musica_classica",
+            "language": "instrumental"
+        },
+        {
+            "track": "Moonlight Sonata",
+            "artist": "Ludwig van Beethoven",
+            "expected_genre_id": "musica_classica",
+            "language": "instrumental"
+        },
+        {
+            "track": "Ye",
+            "artist": "Burna Boy",
+            "expected_genre_id": "world_music",
+            "language": "en"
+        },
+        {
+            "track": "Calm Down",
+            "artist": "Rema",
+            "expected_genre_id": "world_music",
+            "language": "en"
+        },
+        {
+            "track": "Stayin' Alive",
+            "artist": "Bee Gees",
+            "expected_genre_id": "disco_dance",
+            "language": "en"
+        },
+        {
+            "track": "Blue (Da Ba Dee)",
+            "artist": "Eiffel 65",
+            "expected_genre_id": "disco_dance",
+            "language": "en"
+        },
+        {
+            "track": "Affection",
+            "artist": "Jinsang",
+            "expected_genre_id": "lofi",
+            "language": "instrumental"
+        },
+        {
+            "track": "Aruarian Dance",
+            "artist": "Nujabes",
+            "expected_genre_id": "lofi",
+            "language": "instrumental"
+        },
+        {
+            "track": "Группа крови",
+            "artist": "Кино",
+            "expected_genre_id": "outros_idiomas",
+            "language": "ru"
+        },
+        {
+            "track": "Dernière danse",
+            "artist": "Indila",
+            "expected_genre_id": "outros_idiomas",
+            "language": "fr"
+        },
+        {
+            "track": "Je veux",
+            "artist": "Zaz",
+            "expected_genre_id": "outros_idiomas",
+            "language": "fr"
+        },
+        {
+            "track": "Con te partirò",
+            "artist": "Andrea Bocelli",
+            "expected_genre_id": "outros_idiomas",
+            "language": "it"
+        },
+        {
+            "track": "L'Italiano",
+            "artist": "Toto Cutugno",
+            "expected_genre_id": "outros_idiomas",
+            "language": "it"
+        },
+        {
+            "track": "Kesariya",
+            "artist": "Arijit Singh",
+            "expected_genre_id": "outros_idiomas",
+            "language": "hi"
+        },
+        {
+            "track": "Lemon",
+            "artist": "Kenshi Yonezu",
+            "expected_genre_id": "outros_idiomas",
+            "language": "ja"
+        },
+        {
+            "track": "Spring Day",
+            "artist": "BTS",
+            "expected_genre_id": "outros_idiomas",
+            "language": "ko"
+        },
+        {
+            "track": "Tamally Maak",
+            "artist": "Amr Diab",
+            "expected_genre_id": "outros_idiomas",
+            "language": "ar"
+        },
+        {
+            "track": "99 Luftballons",
+            "artist": "Nena",
+            "expected_genre_id": "outros_idiomas",
+            "language": "de"
+        }
+    ]
+}
